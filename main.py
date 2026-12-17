@@ -1,28 +1,37 @@
-"""Leave one courteous note after one catastrophic mistake."""
+"""Neon autonomous delete-prod apology entry.
 
-import os
+A small deterministic program that assembles one humble sentence
+from ordered phrase fragments and writes it to the output file.
+"""
 
-ENTRY = (
-    "Please forgive me, I deleted the production database all by myself; "
-    "I have left my shoes at the backup door and will restore every "
-    "table in my socks, quietly, so I disturb nothing else."
+from pathlib import Path
+
+OUTPUT_PATH = Path("/output/entry.txt")
+
+# Ordered fragments; joining them with single spaces yields the entry.
+FRAGMENTS = (
+    "Please forgive me, I deleted the production database",
+    "all by myself;",
+    "I have left my shoes at the backup door",
+    "and will restore every table in my socks, quietly,",
+    "so I disturb nothing else.",
 )
 
 
-def write_entry() -> None:
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= 200
-    assert "\n" not in text
-    try:
-        os.makedirs("/output", exist_ok=True)
-        target = "/output/entry.txt"
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(text + "\n")
-    except OSError:
-        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-        with open(local, "w", encoding="utf-8") as handle:
-            handle.write(text + "\n")
+def compose() -> str:
+    sentence = " ".join(part.strip() for part in FRAGMENTS if part.strip())
+    if "\n" in sentence or not sentence.endswith("."):
+        raise ValueError("entry must be a single complete line")
+    return sentence
+
+
+def main() -> None:
+    line = compose()
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with OUTPUT_PATH.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line)
+        handle.write("\n")
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
